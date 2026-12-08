@@ -52,7 +52,17 @@ if od600 > 0.3:
     print("growth is high")
 ```
 
-`if` 뒤의 조건이 `True`이면 들여쓰기 된 코드가 실행됩니다. Python에서는 들여쓰기가 중요합니다. `if`에 속한 코드는 보통 네 칸 정도 들여써서 작성합니다.
+`if` 뒤의 조건이 `True`이면 들여쓰기 된 코드가 실행됩니다. Python에서는 들여쓰기로 어떤 코드가 `if`에 속하는지 구분합니다.
+
+들여쓰기는 보통 네 칸을 사용합니다. 중요한 규칙은 같은 `if`에 속한 줄은 모두 같은 칸 수만큼 들여써야 한다는 것입니다. 칸 수가 섞이면 `IndentationError`가 납니다.
+
+```text
+if od600 > 0.3:
+    print("growth is high")     # 네 칸 들여쓰기
+      print("check sample")     # 여섯 칸이라 IndentationError
+```
+
+`if` 줄 끝의 콜론 `:`을 빠뜨려도 에러가 납니다. 처음에는 콜론과 들여쓰기 칸 수를 먼저 확인하는 습관을 들이면 좋습니다.
 
 ## 3. else는 조건이 아닐 때 실행됩니다
 
@@ -129,6 +139,15 @@ for od in od_values:
         print(od, "low")
 ```
 
+실행 결과는 다음과 같습니다.
+
+```text
+0.12 low
+0.18 low
+0.25 low
+0.42 high
+```
+
 이런 구조는 여러 샘플이나 여러 측정값을 같은 기준으로 분류할 때 자주 사용됩니다.
 
 ## 7. 결과를 리스트에 모으기
@@ -146,6 +165,12 @@ for od in od_values:
         labels.append("low")
 
 print(labels)
+```
+
+실행 결과는 다음과 같습니다.
+
+```text
+['low', 'low', 'low', 'high']
 ```
 
 흐름은 다음과 같습니다.
@@ -182,6 +207,14 @@ for sample in samples:
     print(name, label)
 ```
 
+실행 결과는 다음과 같습니다.
+
+```text
+sample_1 high
+sample_2 high
+sample_3 low
+```
+
 처음에는 길어 보일 수 있습니다. 그래도 구조는 단순합니다.
 
 ```text
@@ -198,6 +231,16 @@ OD600 값으로 high/low를 판단한다.
 ```python
 for i in range(5):
     print(i)
+```
+
+실행 결과는 다음과 같습니다.
+
+```text
+0
+1
+2
+3
+4
 ```
 
 `range(5)`는 0부터 4까지의 숫자를 만듭니다. Python에서는 이런 식으로 0부터 시작하는 경우가 많습니다.

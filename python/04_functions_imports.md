@@ -71,6 +71,14 @@ for sample in samples:
     print(sample["name"], increase)
 ```
 
+실행 결과는 다음과 같습니다.
+
+```text
+sample_1 0.37
+sample_2 0.3
+sample_3 0.13
+```
+
 함수를 만들어두면 같은 계산을 여러 샘플에 반복해서 적용할 수 있습니다. 실제 분석 코드에서 함수가 보이면 "자주 쓰는 작은 작업을 따로 묶어두었구나"라고 생각하면 됩니다.
 
 ## 5. 함수는 한 가지 일을 분명하게 하는 것이 좋습니다
@@ -86,6 +94,13 @@ def classify_growth(od_value):
 
 print(classify_growth(0.42))
 print(classify_growth(0.18))
+```
+
+실행 결과는 다음과 같습니다.
+
+```text
+high
+low
 ```
 
 위 함수는 OD600 값을 받아 `high` 또는 `low`를 돌려줍니다. 이름만 봐도 무엇을 하려는 함수인지 어느 정도 알 수 있습니다.
