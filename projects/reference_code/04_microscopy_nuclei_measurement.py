@@ -154,7 +154,7 @@ print("원본 이미지의 세로, 가로:", image.shape[:2])
 print("mask의 세로, 가로:", mask_image.shape[:2])
 
 # 9단계. mask를 nucleus label로 바꾸기
-def decode_instance_mask(mask_image):
+def decode_instance_mask(mask_image, min_area_pixels=20):
     rgb_mask = mask_image[..., :3]
 
     color_code = (
@@ -174,7 +174,12 @@ def decode_instance_mask(mask_image):
         connected_parts = measure.label(same_color)
 
         for part_label in range(1, connected_parts.max() + 1):
-            labels[connected_parts == part_label] = next_label
+            part = connected_parts == part_label
+
+            if part.sum() < min_area_pixels:
+                continue
+
+            labels[part] = next_label
             next_label += 1
 
     return labels

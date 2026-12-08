@@ -193,7 +193,8 @@ ZIP 파일 안에는 macOS에서 생긴 보조 파일이 함께 들어 있을 �
 
 ## 5단계. 분석할 이미지 목록 고르기
 
-BBBC039에는 여러 이미지가 들어 있습니다. 처음에는 metadata 안의 training 목록에서 20개만 골라 이미지 한 장에서 만든 측정 과정을 여러 장에 적용해 봅니다.  
+BBBC039에는 여러 이미지가 들어 있습니다. 처음에는 metadata 안의 training 목록에서 20개만 골라 이미지 한 장에서 만든 측정 과정을 여러 장에 적용해 봅니다.
+
 `20`은 특별한 생물학적 기준이 아니라 처음 실행할 때 처리 시간과 결과 파일 크기를 적당하게 유지하기 위한 값입니다.
 
 ```python
@@ -305,7 +306,8 @@ print("mask의 세로, 가로:", mask_image.shape[:2])
 
 BBBC039의 mask는 PNG 파일입니다. 배경은 검은색이고, nucleus 영역은 색으로 표시되어 있습니다.
 
-mask는 원본 이미지와 같은 세로, 가로 크기를 가집니다. PNG mask는 색 정보를 담고 있어서 출력되는 `shape`에 색 채널이 함께 보일 수 있습니다.  
+mask는 원본 이미지와 같은 세로, 가로 크기를 가집니다. PNG mask는 색 정보를 담고 있어서 출력되는 `shape`에 색 채널이 함께 보일 수 있습니다.
+
 다만 앞의 두 값이 원본 이미지의 세로, 가로와 같으면 같은 위치의 pixel끼리 대응됩니다.
 
 ```text
@@ -330,7 +332,7 @@ mask를 눈으로 보면 nucleus 영역이 색으로 구분되어 있습니다. 
 BBBC039 mask는 색으로 nucleus를 표시합니다. 그래서 색 정보를 label 번호로 바꾸는 함수를 만듭니다.
 
 ```python
-def decode_instance_mask(mask_image):
+def decode_instance_mask(mask_image, min_area_pixels=20):
     rgb_mask = mask_image[..., :3]
 
     color_code = (
@@ -350,7 +352,12 @@ def decode_instance_mask(mask_image):
         connected_parts = measure.label(same_color)
 
         for part_label in range(1, connected_parts.max() + 1):
-            labels[connected_parts == part_label] = next_label
+            part = connected_parts == part_label
+
+            if part.sum() < min_area_pixels:
+                continue
+
+            labels[part] = next_label
             next_label += 1
 
     return labels
@@ -365,6 +372,14 @@ print("label image 크기:", labels.shape)
 여기서 `0`은 배경이고, `1`부터는 각각의 nucleus를 뜻합니다.
 
 `measure.label()`은 서로 붙어 있는 pixel들을 하나의 object로 묶어 번호를 붙입니다. 이 번호가 있어야 nucleus별 면적이나 밝기를 계산할 수 있습니다.
+
+BBBC039 mask에서는 서로 맞닿은 nucleus가 다른 색으로 칠해져 있습니다. 그래서 같은 색끼리 먼저 모은 뒤 그 안에서 서로 떨어진 덩어리를 각각 다른 nucleus로 나눕니다.
+
+`min_area_pixels=20`은 면적이 20 pixel보다 작은 조각을 nucleus로 세지 않기 위한 기준입니다. mask에는 annotation 과정에서 생긴 몇 pixel짜리 조각이 섞여 있습니다.
+
+이 조각까지 nucleus로 세면 이미지 가장자리나 빈 배경에 아주 작은 object가 생기고 nucleus 개수와 면적 분포가 실제보다 어긋납니다.
+
+이 값은 생물학적으로 정해진 기준이 아니라 실습용 기준이며 프로젝트 5에서도 같은 값을 사용합니다. 값을 `0`으로 바꿔 실행해 보면 nucleus 개수가 어떻게 달라지는지 비교해 볼 수 있습니다.
 
 ## 10단계. 원본 이미지 위에 nucleus boundary 표시하기
 
