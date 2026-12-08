@@ -7,6 +7,9 @@
 이 파일은 예측 결과가 눈에 보일 정도로 학습되도록 조금 더 긴 학습 설정을 사용합니다.
 안정적으로 실행되도록 기본 장치는 CPU로 두었습니다. GPU나 Apple Silicon MPS를 사용하고 싶다면
 문서의 파라미터 설명을 참고해 DEVICE 값을 바꿔 보세요.
+
+outputs/runs/nuclei_yolo/weights/best.pt가 이미 있으면 학습을 건너뜁니다.
+문서 코드로 먼저 학습했거나 학습 설정을 바꿨다면 outputs/runs/nuclei_yolo/ 폴더를 지운 뒤 실행하세요.
 """
 
 # 1단계. 필요한 기능 불러오기
