@@ -46,6 +46,17 @@ OD600은 600 nm 파장에서 측정한 optical density 값입니다. 세균이 �
 
 이 문서의 코드는 위에서 아래로 `analysis.py`에 단계별로 직접 입력하고 실행해 보세요. 코드를 조금씩 추가하면서 실행하면, 어느 부분에서 어떤 파일이 생기고 어떤 값이 출력되는지 더 쉽게 따라갈 수 있습니다.
 
+`analysis.py`는 터미널에서 아래처럼 실행합니다. 저장소 폴더를 연 상태라면 먼저 `cd`로 프로젝트 폴더로 이동합니다.
+
+```bash
+cd projects/01_bacterial_growth_curve
+python analysis.py
+```
+
+코드를 추가할 때마다 파일을 저장하고 `python analysis.py`를 다시 실행하면 됩니다. 파일은 매번 처음부터 끝까지 다시 실행되지만, 데이터 파일은 한 번 받은 뒤에는 다시 다운로드하지 않도록 작성되어 있습니다.
+
+Python 설치나 터미널 사용이 처음이라면 [실행 환경 준비하기](../python/00_setup.md)를 먼저 확인하세요.
+
 진행을 마치면 아래와 같은 구조가 됩니다.
 
 ```text
@@ -131,7 +142,7 @@ print(f"파일 크기: {file_size_mb:.1f} MB")
 
 한 번 다운로드한 뒤에는 같은 파일을 다시 받지 않습니다. 같은 코드를 다시 실행해도 불필요하게 다운로드가 반복되지 않습니다.
 
-정상적으로 다운로드되었다면 파일 크기가 약 31 MB 정도로 표시됩니다.
+정상적으로 다운로드되었다면 파일 크기가 약 31 MB 정도로 표시됩니다. 위 표의 약 32 MB와 조금 다른 이유는 코드에서 1 MB를 1,024 × 1,024 byte로 계산했기 때문입니다. 같은 파일입니다.
 
 ## 4단계. CSV 파일 불러오기
 
@@ -245,7 +256,8 @@ print(df["Compound"].value_counts().head(10))
 
 이 데이터는 대략 0시간부터 72시간까지의 성장 곡선을 포함합니다.
 
-`Community`가 여러 개 있고 `Compound`도 매우 많습니다. 따라서 전체 데이터를 한 번에 비교하려고 하면 첫 프로젝트에서 다루기 어렵습니다.  
+`Community`가 여러 개 있고 `Compound`도 매우 많습니다. 따라서 전체 데이터를 한 번에 비교하려고 하면 첫 프로젝트에서 다루기 어렵습니다.
+
 다음 단계에서는 먼저 하나의 community와 하나의 library만 고른 뒤, 그 안에 어떤 compound가 있는지 확인해 보겠습니다.
 
 ## 8단계. 분석할 작은 데이터만 고르기
@@ -265,14 +277,20 @@ candidate = df[
 
 print("Community 4, PS1 데이터 크기:", candidate.shape)
 print(candidate["Compound"].value_counts().head(20))
+print("HEXACHLOROPHENE 포함 여부:", "HEXACHLOROPHENE" in candidate["Compound"].unique())
 ```
 
 이제 이 작은 범위 안에 어떤 compound가 있는지 확인할 수 있습니다. 출력 결과를 보면 `DMSO`, `empty`, 여러 화학물질 이름이 함께 나타납니다.
 
+`value_counts()`는 많이 나온 순서로 정렬합니다. 이 데이터에는 측정 횟수가 197로 같은 화학물질이 많아서 같은 개수끼리의 순서는 환경에 따라 달라질 수 있습니다.
+
+그래서 목록의 위쪽 20개만 보지 않고, 이번에 사용할 `HEXACHLOROPHENE`이 이 범위에 들어 있는지를 마지막 줄에서 따로 확인했습니다. `True`가 나오면 됩니다.
+
 성장 곡선을 비교하려면 기준이 되는 조건과 비교할 조건이 필요합니다. 이 데이터에서 `DMSO`는 화학물질을 녹이는 solvent 조건으로, 비교 기준 control로 사용할 수 있습니다.
 
-`empty`는 특정 compound 이름이 아니므로 이번 비교에서는 사용하지 않습니다. 비교할 treatment 조건은 처음부터 여러 개를 고르지 않고 하나만 선택합니다.  
-위에서 출력한 compound 목록에 있는 `HEXACHLOROPHENE`을 예시 treatment로 골라 control과 treatment의 성장 곡선을 비교해 보겠습니다. 핵심은 이 화학물질 자체가 아니라 control과 treatment를 골라 성장 곡선을 비교하는 흐름입니다.
+`empty`는 특정 compound 이름이 아니므로 이번 비교에서는 사용하지 않습니다. 비교할 treatment 조건은 처음부터 여러 개를 고르지 않고 하나만 선택합니다.
+
+마지막 줄에서 이 범위 안에 있다고 확인한 `HEXACHLOROPHENE`을 예시 treatment로 골라 control과 treatment의 성장 곡선을 비교해 보겠습니다. 핵심은 이 화학물질 자체가 아니라 control과 treatment를 골라 성장 곡선을 비교하는 흐름입니다.
 
 이제 비교 대상을 이렇게 정리할 수 있습니다.
 

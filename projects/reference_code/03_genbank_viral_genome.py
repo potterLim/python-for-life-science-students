@@ -62,6 +62,14 @@ print("genome length:", len(record.seq))
 print("molecule type:", record.annotations.get("molecule_type"))
 print("feature 수:", len(record.features))
 
+# 4단계. GenBank 파일 읽기
+fasta_record = SeqIO.read(FASTA_FILE, "fasta")
+
+print("FASTA record ID:", fasta_record.id)
+print("FASTA 서열 길이:", len(fasta_record.seq))
+print("GenBank 서열과 같은가:", fasta_record.seq == record.seq)
+print("FASTA feature 수:", len(fasta_record.features))
+
 # 5단계. 염기 조성과 GC content 계산하기
 genome_seq = record.seq.upper()
 

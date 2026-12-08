@@ -40,14 +40,20 @@ GEO 설명에 따르면 전체 sample은 12개입니다. 조건은 cell type과 
 | `GSE60450_GeneLevel_Normalized(CPM.and.TMM)_data.csv` | gene별 normalized count |
 | `GSE60450_filtered_metadata.csv` | sample별 cell type과 stage 정보 |
 
-여기서 사용하는 발현값은 raw count가 아니라 normalized count입니다. 즉 sample마다 sequencing depth가 다르다는 문제를 어느 정도 보정한 값입니다.  
+여기서 사용하는 발현값은 raw count가 아니라 normalized count입니다. 즉 sample마다 sequencing depth가 다르다는 문제를 어느 정도 보정한 값입니다.
+
 그래서 이 프로젝트에서는 normalization 자체를 새로 계산하지 않고 이미 정리된 값을 이용해 데이터 모양을 바꾸고 그래프로 보는 데 집중합니다.
+
+파일 이름의 `CPM`은 counts per million의 줄임말로, sample마다 전체 read 수를 100만 개로 맞췄을 때 각 gene에 배정되는 read 수로 환산한 값입니다.
+
+`TMM`은 trimmed mean of M-values의 줄임말로, sample 사이의 전체 발현 구성 차이까지 함께 보정하는 normalization 방법입니다.
 
 ## 작업 파일 만들기
 
 먼저 `projects/02_rnaseq_expression_patterns/` 폴더를 만들고, 그 안에 `analysis.py` 파일을 만듭니다.
 
-이 프로젝트는 프로젝트 1을 마친 뒤 진행한다고 가정합니다. CSV 파일을 불러오고 그래프를 저장하며 폴더를 만드는 흐름은 길게 반복해서 설명하지 않습니다.  
+이 프로젝트는 프로젝트 1을 마친 뒤 진행한다고 가정합니다. CSV 파일을 불러오고 그래프를 저장하며 폴더를 만드는 흐름은 길게 반복해서 설명하지 않습니다.
+
 대신 이번에 새로 나오는 `metadata`, `wide format`, `long format`, `merge`, `log2`, `heatmap`을 중심으로 봅니다.
 
 진행을 마치면 아래와 같은 구조가 됩니다.
@@ -411,7 +417,8 @@ boxplot은 값의 분포를 요약해서 보여주는 그래프입니다. sample
 
 전체 gene을 한 번에 그래프로 그리면 너무 많아서 처음에는 읽기 어렵습니다. 그래서 먼저 발현 패턴을 살펴보기 좋은 gene 몇 개를 작은 목록으로 고릅니다.
 
-여기서는 새로운 marker를 찾아내는 분석까지 진행하지 않고 mammary gland와 epithelial cell 문맥에서 자주 언급되는 gene들을 예시로 사용합니다.  
+여기서는 새로운 marker를 찾아내는 분석까지 진행하지 않고 mammary gland와 epithelial cell 문맥에서 자주 언급되는 gene들을 예시로 사용합니다.
+
 lactation과 관련된 gene, basal cell 쪽에서 자주 쓰이는 keratin gene, luminal cell과 관련해 자주 등장하는 gene을 함께 넣어 조건별 발현 패턴을 그려 봅니다.
 
 즉 아래 목록은 이 데이터에서 새로 찾아낸 marker 목록이 아니라, 발현값을 조건별로 꺼내고 그리는 과정을 연습하기 위한 출발점입니다.

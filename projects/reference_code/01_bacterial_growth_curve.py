@@ -85,6 +85,7 @@ candidate = df[
 
 print("Community 4, PS1 데이터 크기:", candidate.shape)
 print(candidate["Compound"].value_counts().head(20))
+print("HEXACHLOROPHENE 포함 여부:", "HEXACHLOROPHENE" in candidate["Compound"].unique())
 
 # 8단계. 분석할 작은 데이터만 고르기
 selected_compounds = ["DMSO", "HEXACHLOROPHENE"]

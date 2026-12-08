@@ -182,6 +182,21 @@ print("feature 수:", len(record.features))
 
 `len(record.seq)`는 genome 길이를 보여주고, `len(record.features)`는 이 record 안에 annotation이 몇 개 들어 있는지 보여줍니다.
 
+같은 genome을 FASTA 파일로도 읽어서 비교해 봅니다. 읽는 방법은 같고 파일 형식 이름만 `"fasta"`로 바꿉니다.
+
+```python
+fasta_record = SeqIO.read(FASTA_FILE, "fasta")
+
+print("FASTA record ID:", fasta_record.id)
+print("FASTA 서열 길이:", len(fasta_record.seq))
+print("GenBank 서열과 같은가:", fasta_record.seq == record.seq)
+print("FASTA feature 수:", len(fasta_record.features))
+```
+
+두 파일의 서열은 같으므로 `True`가 나옵니다. 하지만 FASTA 파일에는 annotation이 없어서 feature 수가 `0`으로 나옵니다.
+
+서열만 필요하다면 FASTA 파일로 충분하지만, gene 위치나 CDS 정보가 필요하다면 GenBank 파일을 읽어야 한다는 차이를 직접 확인할 수 있습니다. 그래서 이후 단계는 GenBank 파일의 `record`를 사용합니다.
+
 ## 5단계. 염기 조성과 GC content 계산하기
 
 annotation을 보기 전에 먼저 genome sequence 자체를 간단히 확인합니다. A, C, G, T가 각각 몇 번 나오는지 계산합니다.
@@ -290,6 +305,12 @@ features_df = pd.DataFrame(cds_rows).sort_values(["start", "end"])
 print(features_df)
 ```
 
+출력된 표를 보면 `ORF1ab` gene이 두 줄 나옵니다. 하나는 `ORF1a polyprotein`, 다른 하나는 `ORF1ab polyprotein`입니다.
+
+SARS-CoV-2는 같은 시작 위치에서 번역을 시작하더라도 ribosomal frameshift라는 현상 때문에 중간에서 멈춘 짧은 단백질과 끝까지 이어진 긴 단백질이 모두 만들어집니다.
+
+그래서 GenBank에도 같은 gene 이름으로 CDS가 두 개 기록되어 있습니다. 9단계의 genome map에서 `ORF1ab` 막대가 두 개 보이는 것도 이 때문입니다.
+
 `feature.qualifiers`에는 GenBank feature에 붙어 있는 설명 정보가 들어 있습니다.
 
 예를 들어 CDS feature에는 보통 이런 정보가 들어 있습니다.
@@ -386,6 +407,10 @@ print("저장된 파일:", genome_map_path)
 
 - 빨간색: structural gene인 `S`, `E`, `M`, `N`
 - 파란색: 그 외 CDS
+
+structural gene은 바이러스 입자 자체를 이루는 단백질을 만드는 gene입니다. `S`는 바이러스 표면의 spike, `E`는 envelope, `M`은 membrane, `N`은 RNA genome을 감싸는 nucleocapsid 단백질을 만듭니다.
+
+genome 앞쪽의 긴 `ORF1ab`는 바이러스 복제에 필요한 여러 효소를 만들고, `ORF3a`부터 `ORF10`까지는 accessory protein이라고 부르는 보조 단백질을 만듭니다.
 
 이 그림을 보면 CDS들이 genome 위에 어떤 순서로 놓여 있는지 한눈에 볼 수 있습니다. 특히 `S`, `E`, `M`, `N`처럼 자주 언급되는 structural gene이 genome의 어느 위치에 있는지도 함께 확인할 수 있습니다.
 
